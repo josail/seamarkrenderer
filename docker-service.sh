@@ -1,47 +1,88 @@
 #!/bin/bash
+# Info:DE
+# Baut und startet den Container "seamark_renderer" (Aufruf im Ordner seamarkrenderer, auf servb mit sudo).
+# build: Image mit dem aktuellen Stand von PLUGINS_BRANCH bauen; update: jsearch + jrender auf volumes/osm/xapi.osm;
+# render: nur jrender auf die .osm-Dateien in tmp. Mit [name] nutzen update/render eigene Ordner volumes/tmp_<name>,
+# tiles_<name> und logging_<name>, sonst volumes/tmp, tiles, logging. JOBS=n: gleichzeitige jrender-Prozesse.
+#
+# Info:EN
+# Builds and starts the container "seamark_renderer" (call in the directory seamarkrenderer, on servb with sudo).
+# build: build the image from the current state of PLUGINS_BRANCH; update: jsearch + jrender on volumes/osm/xapi.osm;
+# render: jrender only on the .osm files in tmp. With [name] update/render use their own directories
+# volumes/tmp_<name>, tiles_<name> and logging_<name>, otherwise volumes/tmp, tiles, logging. JOBS=n: parallel jrender.
 
-# start and stops the osm tile server
+cd "$(dirname "$0")" || exit 1
+
+IMAGE_NAME="seamark_renderer"
+PLUGINS_REPO="${PLUGINS_REPO:-https://github.com/josail/josm-plugins.git}"
+PLUGINS_BRANCH="${PLUGINS_BRANCH:-jrender-n22}"
+JOBS="${JOBS:-$(nproc)}"
+
+NAME="$2"
+if [[ -n "$NAME" && ! "$NAME" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+  echo "invalid name: $NAME" >&2
+  exit 1
+fi
+SUFFIX="${NAME:+_$NAME}"
+CONTAINER_NAME="$IMAGE_NAME$SUFFIX"
+
+# the files belong to the calling user, also when called with sudo
+RUN_UID="${SUDO_UID:-$(id -u)}"
+RUN_GID="${SUDO_GID:-$(id -g)}"
+
+VOLUMES=$(pwd)/volumes
+RUN_OPTS=(--rm --name "$CONTAINER_NAME" --user "$RUN_UID:$RUN_GID" -e "JRENDER_JOBS=$JOBS"
+          -v "$VOLUMES/tmp$SUFFIX:/workspace/tmp"
+          -v "$VOLUMES/tiles$SUFFIX:/workspace/tiles"
+          -v "$VOLUMES/osm:/workspace/osm"
+          -v "$VOLUMES/logging$SUFFIX:/workspace/logging"
+          -v "$VOLUMES/query:/workspace/query")
+
+prepare() {
+  # docker would create missing directories as root
+  install -d -o "$RUN_UID" -g "$RUN_GID" "$VOLUMES"/{tmp,tiles,logging}"$SUFFIX" "$VOLUMES/osm"
+}
 
 set -x
 
-IMAGE_NAME="seamark_renderer"
-
-VOLUMES_OPTS_RUN=" -v $(pwd)/volumes/tmp:/workspace/tmp \
-                   -v $(pwd)/volumes/tiles:/workspace/tiles \
-                   -v $(pwd)/volumes/osm:/workspace/osm \
-                   -v $(pwd)/volumes/logging:/workspace/logging \
-                   -v $(pwd)/volumes/query:/workspace/query"
-
-START_CMD="docker run --rm --detach --name $IMAGE_NAME $USER_OPTS $PORTS_OPTS $VOLUMES_OPTS_RUN $IMAGE_NAME run"
-START_CMD_UPDATE="docker run --rm --name $IMAGE_NAME $USER_OPTS $PORTS_OPTS $VOLUMES_OPTS_RUN $IMAGE_NAME update"
-
-STOP_CMD="docker container kill $IMAGE_NAME"
-
 case "$1" in
-	start)
-		$START_CMD
-	;;
+  start)
+    prepare
+    docker run --detach "${RUN_OPTS[@]}" "$IMAGE_NAME" run
+  ;;
   stop)
-		$STOP_CMD
-	;;
+    docker container kill "$CONTAINER_NAME"
+  ;;
   restart|force-reload)
-		$STOP_CMD
-	sleep 1
-		$START_CMD
-	;;
+    docker container kill "$CONTAINER_NAME"
+    sleep 1
+    prepare
+    docker run --detach "${RUN_OPTS[@]}" "$IMAGE_NAME" run
+  ;;
   build)
-		docker build -t $IMAGE_NAME ./Docker
-	;;
+    COMMIT=$(git ls-remote "$PLUGINS_REPO" "refs/heads/$PLUGINS_BRANCH" | cut -f1)
+    if [ -z "$COMMIT" ]; then
+      echo "branch $PLUGINS_BRANCH not found in $PLUGINS_REPO" >&2
+      exit 1
+    fi
+    docker build -t "$IMAGE_NAME" --build-arg "PLUGINS_REPO=$PLUGINS_REPO" \
+      --build-arg "PLUGINS_BRANCH=$PLUGINS_BRANCH" --build-arg "PLUGINS_COMMIT=$COMMIT" ./Docker
+  ;;
   connect)
-		docker exec -i -t $IMAGE_NAME /bin/bash
-	;;
+    docker exec -i -t "$CONTAINER_NAME" /bin/bash
+  ;;
   update)
-		$START_CMD_UPDATE
+    prepare
+    # first run: an empty world.osm makes jsearch treat all objects as new
+    [ -e "$VOLUMES/osm/world.osm" ] || install -o "$RUN_UID" -g "$RUN_GID" -m 664 /dev/null "$VOLUMES/osm/world.osm"
+    docker run "${RUN_OPTS[@]}" "$IMAGE_NAME" update
+  ;;
+  render)
+    prepare
+    docker run "${RUN_OPTS[@]}" "$IMAGE_NAME" render
   ;;
   *)
-	echo "Usage: docker.service.sh {build|start|stop|restart|connect|update}" >&2
-	exit 1
-	;;
+    echo "Usage: docker-service.sh {build|start|stop|restart|connect|update|render} [name]" >&2
+    exit 1
+  ;;
 esac
-
-exit 0

@@ -28,10 +28,12 @@
   # start jsearch
   jsearch.sh
 
-  # start jsearch
+  # start jrender
   jrender.sh
+  status=$?
 
   # copy/backup osm extract for CONSECUTIVE processing
   mv next.osm osm/world.osm
 
-  echo "$(date) update: ready " >> logging/log.txt
+  echo "$(date) update: ready (status $status)" >> logging/log.txt
+  exit $status

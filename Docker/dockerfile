@@ -1,37 +1,53 @@
-FROM openjdk:8u212-jdk-stretch
+# Info:DE
+# Image "seamark_renderer": baut jsearch.jar und jrender.jar aus den Git-Forks und legt die Skripte ab.
+# jrender kommt aus PLUGINS_REPO, Branch PLUGINS_BRANCH (N22-Schutzgebiete). PLUGINS_COMMIT ist der erwartete Stand:
+# Ändert er sich, wird neu geklont statt aus dem Cache gebaut. Aufgerufen von ../docker-service.sh build.
+#
+# Info:EN
+# Image "seamark_renderer": builds jsearch.jar and jrender.jar from the git forks and installs the scripts.
+# jrender comes from PLUGINS_REPO, branch PLUGINS_BRANCH (N22 protected areas). PLUGINS_COMMIT is the expected
+# revision: when it changes, the clone is repeated instead of taken from the cache. Called by ../docker-service.sh build.
 
-RUN apt-get update && apt-get upgrade -y \
-    && apt-get install -y \
-    git bash ant wget subversion diffutils
+FROM eclipse-temurin:21-jdk
 
-# fetch and build renderer
-RUN mkdir /workspace \
-    && cd workspace \
-    && git clone https://github.com/OpenNauticalChart/renderer.git \
-    && cd renderer \
-    && cd jsearch \
+# jrender writes with "Arial"; Java does not find it and takes its default font. Noto Sans is the default font on
+# servb (Debian), so the labels look the same as in local jrender runs (DejaVu Sans would be wider).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates ant diffutils fontconfig fonts-noto-core \
+    && rm -rf /var/lib/apt/lists/*
+COPY fonts-local.conf /etc/fonts/local.conf
+
+# fetch and build jsearch
+ARG RENDERER_REPO=https://github.com/josail/renderer.git
+RUN mkdir -p /workspace \
+    && git clone --depth 1 "$RENDERER_REPO" /workspace/renderer \
+    && cd /workspace/renderer/jsearch \
     && ant
 
-RUN cd /workspace \
-		&& svn co https://josm.openstreetmap.de/osmsvn/applications/editors/josm/plugins/seachart \
-	  && cd seachart/jrender/ \
-	  && ant
+# fetch and build jrender (only the directory SeaChart is checked out)
+ARG PLUGINS_REPO=https://github.com/josail/josm-plugins.git
+ARG PLUGINS_BRANCH=jrender-n22
+ARG PLUGINS_COMMIT=
+RUN git clone --depth 1 --branch "$PLUGINS_BRANCH" --filter=blob:none --sparse "$PLUGINS_REPO" /workspace/josm-plugins \
+    && cd /workspace/josm-plugins \
+    && git sparse-checkout set SeaChart \
+    && git rev-parse HEAD > /workspace/jrender.version \
+    && if [ -n "$PLUGINS_COMMIT" ]; then test "$(cat /workspace/jrender.version)" = "$PLUGINS_COMMIT"; fi \
+    && cd SeaChart/jrender \
+    && ant
 
-# create links for required jar files
+# create links for required jar files; the container runs as normal user and writes to /workspace
 RUN cd /workspace \
     && ln -s /workspace/renderer/jsearch/jsearch.jar jsearch.jar \
-    && ln -s /workspace/seachart/jrender/jrender.jar jrender.jar
+    && ln -s /workspace/josm-plugins/SeaChart/jrender/jrender.jar jrender.jar \
+    && chmod a+rwx /workspace
 
-# deploy run script
-COPY run.sh /usr/local/bin
-RUN chmod +x /usr/local/bin/run.sh
-
-# deploy render script
-COPY jrender.sh /usr/local/bin
-COPY jsearch.sh /usr/local/bin
-COPY update.sh  /usr/local/bin
-
+# deploy scripts
+COPY run.sh jrender.sh jsearch.sh update.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/*.sh
+
+ENV HOME=/tmp
+WORKDIR /workspace
 
 ENTRYPOINT ["/usr/local/bin/run.sh"]
 
