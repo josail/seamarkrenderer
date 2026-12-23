@@ -41,6 +41,21 @@ Die Sätze sind Verknüpfungen in `jrender_test/kacheln/` auf `volumes/tiles_tes
 - `docker-service.sh`: Name je Lauf, Dateien gehören dem aufrufenden Benutzer, Ordner werden angelegt.
 - `testgebiet.py`, `volumes/query/overpass-api-testgebiet.ql`: Daten für das Testgebiet.
 
+## Einzelne Gebiete nachrendern
+
+Nach einer Änderung an jrender müssen nur die Kacheln der betroffenen Objekte neu entstehen. Neues Image vorher bauen,
+ein laufendes Rendern des Testgebiets vorher abwarten.
+
+```
+./nachrendern.py [--minenfelder] [--munition]      # schreibt volumes/osm_nachrendern/{xapi,world}.osm
+V=$PWD/volumes; mkdir -p $V/tmp_neu $V/logging_neu # leere Ordner verwenden
+sudo docker run --rm --user 1000:1000 --entrypoint bash -v $V/osm_nachrendern:/workspace/osm:ro \
+  -v $V/tmp_neu:/workspace/tmp -v $V/logging_neu:/workspace/logging seamark_renderer \
+  -c 'cd /workspace && cp osm/xapi.osm next.osm && cp osm/world.osm world.osm && jsearch.sh'
+cp $V/tmp_neu/*-12.osm $V/tmp_testgebiet/          # nur z12-Kacheln, die im Testgebiet liegen (logging_testgebiet)
+sudo JOBS=3 ./docker-service.sh render testgebiet
+```
+
 ## Prüfung
 
 - 22.12.2026, Stand im Image: `a5b1936e0929c910f1ea277ec43014ab763b7684` (jrender-n22).
@@ -51,5 +66,15 @@ Die Sätze sind Verknüpfungen in `jrender_test/kacheln/` auf `volumes/tiles_tes
   Fehler, beide Musterkarten pixelgleich mit dem Lauf auf servb. Gegenüber v017 geändert sind nur die Flächen mit
   `category=military` ohne `restriction=no_entry` (Musterkarte Fall 22, Ios way -4472 und -6374).
   Der Testgebiet-Lauf darunter verwendet noch das Image vom 22.12. (`a5b1936e0`).
-- 22.12.2026, `update testgebiet` (rund 2700 z12-Kacheln, `JOBS=3`): jsearch 21 Minuten; Rendern noch nicht
-  abgeschlossen, nach den ersten 39 z12-Kacheln auf rund 7 Stunden geschätzt.
+- 22.12.2026, `update testgebiet` (rund 2700 z12-Kacheln, `JOBS=3`): jsearch 21 Minuten; Rendern am 23.12.2026
+  um 13:57 Uhr ohne Fehler beendet, 401.108 Kacheln.
+- 23.12.2026, Nachrendern des Testgebiets mit `abaaf86b1` (N23/N24/N30/N31/N32): `nachrendern.py` wählt die 44
+  betroffenen Objekte, 515 z12-Kacheln, 13:58 bis 17:23 Uhr, keine Fehler. Danach 401.869 Kacheln; entfallen sind 991,
+  geprüfte Stichproben: Verbotszeichen an Militärgebieten ohne `no_entry` (N31.1).
+- 23.12.2026, Image `409acec0bc400d187b41a175ff0bcee257a14371` (N34 mit rotem Band, auch `seamark:type=obstruction`):
+  `render muster` mit beiden Musterkarten (2408 und 2309 Kacheln) und Ios-Süd v023 (1652), alle gleich mit dem Lauf
+  auf servb. Im Testgebiet die 21 z12-Kacheln der drei Minenfelder (ways 493340516, 493340518, 493340519) mit
+  `nachrendern.py --minenfelder` ausgewählt und nachgerendert, keine Fehler.
+- 23.12.2026, Image `b4ad7b1596fce25caef84b0c0d31c34c5283ba78` (N34 auch bei `military_area:category=minefield`):
+  `render muster` ohne Fehler (2408, 2320 und 1652 Kacheln). Im Testgebiet kommt diese Schreibweise nicht vor, dort war
+  nichts nachzurendern.
