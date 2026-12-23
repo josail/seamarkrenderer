@@ -46,5 +46,10 @@ Die Sätze sind Verknüpfungen in `jrender_test/kacheln/` auf `volumes/tiles_tes
 - 22.12.2026, Stand im Image: `a5b1936e0929c910f1ea277ec43014ab763b7684` (jrender-n22).
 - 22.12.2026, `render muster`: Musterkarte 2167 und Ios 1491 Kacheln, alle pixelgleich mit
   `jrender_test/kacheln/n22v017` (auf servb gerendert). Dauer rund 3 Minuten mit `JOBS=2`.
+- 23.12.2026, Image neu gebaut, Stand `39a3699a2ffeecc3e9d09a8fa4b96d94d86eae12` (jrender-n22: N31.1/N31.2).
+  `render muster` mit Musterkarte (2164 Kacheln), Musterkarte N30–N34 (`2102-1300-12.osm`, 949) und Ios (1491): ohne
+  Fehler, beide Musterkarten pixelgleich mit dem Lauf auf servb. Gegenüber v017 geändert sind nur die Flächen mit
+  `category=military` ohne `restriction=no_entry` (Musterkarte Fall 22, Ios way -4472 und -6374).
+  Der Testgebiet-Lauf darunter verwendet noch das Image vom 22.12. (`a5b1936e0`).
 - 22.12.2026, `update testgebiet` (rund 2700 z12-Kacheln, `JOBS=3`): jsearch 21 Minuten; Rendern noch nicht
   abgeschlossen, nach den ersten 39 z12-Kacheln auf rund 7 Stunden geschätzt.
