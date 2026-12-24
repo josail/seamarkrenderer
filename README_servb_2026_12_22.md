@@ -47,7 +47,7 @@ Nach einer Änderung an jrender müssen nur die Kacheln der betroffenen Objekte 
 ein laufendes Rendern des Testgebiets vorher abwarten.
 
 ```
-./nachrendern.py [--minenfelder] [--munition]      # schreibt volumes/osm_nachrendern/{xapi,world}.osm
+./nachrendern.py [--minenfelder] [--munition] [--namen]  # schreibt volumes/osm_nachrendern/{xapi,world}.osm
 V=$PWD/volumes; mkdir -p $V/tmp_neu $V/logging_neu # leere Ordner verwenden
 sudo docker run --rm --user 1000:1000 --entrypoint bash -v $V/osm_nachrendern:/workspace/osm:ro \
   -v $V/tmp_neu:/workspace/tmp -v $V/logging_neu:/workspace/logging seamark_renderer \
@@ -78,3 +78,17 @@ sudo JOBS=3 ./docker-service.sh render testgebiet
 - 23.12.2026, Image `b4ad7b1596fce25caef84b0c0d31c34c5283ba78` (N34 auch bei `military_area:category=minefield`):
   `render muster` ohne Fehler (2408, 2320 und 1652 Kacheln). Im Testgebiet kommt diese Schreibweise nicht vor, dort war
   nichts nachzurendern.
+- 23./24.12.2026, Image `aadca67e5` (Minensymbol in N23.1): `nachrendern.py --munition` wählt 32 Objekte, 191
+  z12-Kacheln, 22:16 bis 00:16 Uhr, keine Fehler. Geändert sind 250 von 57.116 Kacheln, alle an den 18 Flächen mit
+  `seamark:type=dumping_ground` und `explosives`.
+- 24.12.2026, Image `c0869b5b0026592417322076a4145b010defdddf` (`seamark:name` ab z15, MapCSS v026): `render muster`
+  mit beiden Musterkarten (2408 und 2544 Kacheln) und Ios-Süd v023 (1652) gleich mit dem Lauf auf servb.
+  `nachrendern.py --namen` wählt 346 Gebiete; gerendert nur die 424 z12-Kacheln an den Flächenmitten, 00:35 bis
+  07:09 Uhr, keine Fehler. Danach 402.847 Kacheln; 1925 geändert und 863 neu, alle z15 bis z18 an benannten Gebieten.
+
+Bekannte Lücken (nicht durch diese Änderungen entstanden):
+- jsearch schreibt z12-Kacheln nur im Umkreis von einer Kachel um einen Knoten (`Jsearch.java`). Liegt die Mitte einer
+  großen Fläche weiter weg, fehlen dort Symbol und Name. Im Testgebiet: ways 173486733 (2138/1304), 461746380
+  (2128/1300), 1279283316 (2177/1310) und 1279358005 (2193/1304).
+- jrender verwirft Flächen mit mehreren Außenringen ganz (`sortGeom()` in `S57map.java`). Im Testgebiet: relations
+  4662368, 8352144 und 16798918.
