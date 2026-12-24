@@ -47,7 +47,7 @@ Nach einer Änderung an jrender müssen nur die Kacheln der betroffenen Objekte 
 ein laufendes Rendern des Testgebiets vorher abwarten.
 
 ```
-./nachrendern.py [--minenfelder] [--munition] [--namen]  # schreibt volumes/osm_nachrendern/{xapi,world}.osm
+./nachrendern.py [--minenfelder] [--munition] [--namen] [--uebungsgebiete]  # schreibt volumes/osm_nachrendern/{xapi,world}.osm
 V=$PWD/volumes; mkdir -p $V/tmp_neu $V/logging_neu # leere Ordner verwenden
 sudo docker run --rm --user 1000:1000 --entrypoint bash -v $V/osm_nachrendern:/workspace/osm:ro \
   -v $V/tmp_neu:/workspace/tmp -v $V/logging_neu:/workspace/logging seamark_renderer \
@@ -85,6 +85,14 @@ sudo JOBS=3 ./docker-service.sh render testgebiet
   mit beiden Musterkarten (2408 und 2544 Kacheln) und Ios-Süd v023 (1652) gleich mit dem Lauf auf servb.
   `nachrendern.py --namen` wählt 346 Gebiete; gerendert nur die 424 z12-Kacheln an den Flächenmitten, 00:35 bis
   07:09 Uhr, keine Fehler. Danach 402.847 Kacheln; 1925 geändert und 863 neu, alle z15 bis z18 an benannten Gebieten.
+- 24.12.2026, Image jrender `df480176828872893329c388f6afb6726163a468`, jsearch `636305c13935380bcc06512d4e0700ca6ee3d87f`
+  (große und mehrteilige Flächen): `render muster` gleich mit dem Lauf auf servb. Testgebiet: altes und neues jsearch
+  verglichen, 482 Kacheldateien mit sichtbar anderem Inhalt nachgerendert (352 z12, 130 z9 bis z11), 12:14 bis 16:11 Uhr,
+  keine Fehler. Danach 419.336 Kacheln: 16.489 neu, 3914 geändert, keine entfallen.
+- 24.12.2026, Image jrender `75eb49bb652a8d5c14c620a66ed31a6f7afc4cea` (schmales violettes Band, MapCSS v028): `render muster`
+  ohne Fehler. Testgebiet mit `nachrendern.py --uebungsgebiete`: 249 z12-Kacheln der vier Übungsgebiete, 16:12 bis 18:07 Uhr,
+  keine Fehler, keine Kachel geändert: Alle vier tragen auch `restricted_area:category=military` und hatten damit schon das
+  breite violette Band, das Vorrang vor dem schmalen hat.
 
 Behoben am 24.12.2026: jsearch kommt jetzt aus josail/renderer, Branch `jsearch-large-areas` (`RENDERER_BRANCH` in
 `docker-service.sh`, Stand im Image: `/workspace/jsearch.version`), dazu eine Korrektur in jrender (`jrender-n22`).
