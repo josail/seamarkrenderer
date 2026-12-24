@@ -86,7 +86,9 @@ sudo JOBS=3 ./docker-service.sh render testgebiet
   `nachrendern.py --namen` wählt 346 Gebiete; gerendert nur die 424 z12-Kacheln an den Flächenmitten, 00:35 bis
   07:09 Uhr, keine Fehler. Danach 402.847 Kacheln; 1925 geändert und 863 neu, alle z15 bis z18 an benannten Gebieten.
 
-Bekannte Lücken (nicht durch diese Änderungen entstanden):
+Behoben am 24.12.2026: jsearch kommt jetzt aus josail/renderer, Branch `jsearch-large-areas` (`RENDERER_BRANCH` in
+`docker-service.sh`, Stand im Image: `/workspace/jsearch.version`), dazu eine Korrektur in jrender (`jrender-n22`).
+Vorher galt:
 - jsearch schreibt z12-Kacheln nur im Umkreis von einer Kachel um einen Knoten (`Jsearch.java`). Liegt die Mitte einer
   großen Fläche weiter weg, fehlen dort Symbol und Name. Im Testgebiet: ways 173486733 (2138/1304), 461746380
   (2128/1300), 1279283316 (2177/1310) und 1279358005 (2193/1304).

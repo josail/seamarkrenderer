@@ -1,12 +1,14 @@
 # Info:DE
 # Image "seamark_renderer": baut jsearch.jar und jrender.jar aus den Git-Forks und legt die Skripte ab.
 # jrender kommt aus PLUGINS_REPO, Branch PLUGINS_BRANCH (N22-Schutzgebiete). PLUGINS_COMMIT ist der erwartete Stand:
-# Ändert er sich, wird neu geklont statt aus dem Cache gebaut. Aufgerufen von ../docker-service.sh build.
+# Ändert er sich, wird neu geklont statt aus dem Cache gebaut. Für jsearch gilt dasselbe mit RENDERER_REPO,
+# RENDERER_BRANCH (große Flächen, lange Grenzlinien) und RENDERER_COMMIT. Aufgerufen von ../docker-service.sh build.
 #
 # Info:EN
 # Image "seamark_renderer": builds jsearch.jar and jrender.jar from the git forks and installs the scripts.
 # jrender comes from PLUGINS_REPO, branch PLUGINS_BRANCH (N22 protected areas). PLUGINS_COMMIT is the expected
-# revision: when it changes, the clone is repeated instead of taken from the cache. Called by ../docker-service.sh build.
+# revision: when it changes, the clone is repeated instead of taken from the cache. The same applies to jsearch with
+# RENDERER_REPO, RENDERER_BRANCH (large areas, long limits) and RENDERER_COMMIT. Called by ../docker-service.sh build.
 
 FROM eclipse-temurin:21-jdk
 
@@ -19,9 +21,13 @@ COPY fonts-local.conf /etc/fonts/local.conf
 
 # fetch and build jsearch
 ARG RENDERER_REPO=https://github.com/josail/renderer.git
+ARG RENDERER_BRANCH=jsearch-large-areas
+ARG RENDERER_COMMIT=
 RUN mkdir -p /workspace \
-    && git clone --depth 1 "$RENDERER_REPO" /workspace/renderer \
+    && git clone --depth 1 --branch "$RENDERER_BRANCH" "$RENDERER_REPO" /workspace/renderer \
     && cd /workspace/renderer/jsearch \
+    && git rev-parse HEAD > /workspace/jsearch.version \
+    && if [ -n "$RENDERER_COMMIT" ]; then test "$(cat /workspace/jsearch.version)" = "$RENDERER_COMMIT"; fi \
     && ant
 
 # fetch and build jrender (only the directory SeaChart is checked out)

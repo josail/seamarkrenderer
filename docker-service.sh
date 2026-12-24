@@ -1,13 +1,13 @@
 #!/bin/bash
 # Info:DE
 # Baut und startet den Container "seamark_renderer" (Aufruf im Ordner seamarkrenderer, auf servb mit sudo).
-# build: Image mit dem aktuellen Stand von PLUGINS_BRANCH bauen; update: jsearch + jrender auf volumes/osm/xapi.osm;
+# build: Image mit dem aktuellen Stand von PLUGINS_BRANCH (jrender) und RENDERER_BRANCH (jsearch) bauen; update: jsearch + jrender auf volumes/osm/xapi.osm;
 # render: nur jrender auf die .osm-Dateien in tmp. Mit [name] nutzen update/render eigene Ordner volumes/tmp_<name>,
 # tiles_<name> und logging_<name>, sonst volumes/tmp, tiles, logging. JOBS=n: gleichzeitige jrender-Prozesse.
 #
 # Info:EN
 # Builds and starts the container "seamark_renderer" (call in the directory seamarkrenderer, on servb with sudo).
-# build: build the image from the current state of PLUGINS_BRANCH; update: jsearch + jrender on volumes/osm/xapi.osm;
+# build: build the image from the current state of PLUGINS_BRANCH (jrender) and RENDERER_BRANCH (jsearch); update: jsearch + jrender on volumes/osm/xapi.osm;
 # render: jrender only on the .osm files in tmp. With [name] update/render use their own directories
 # volumes/tmp_<name>, tiles_<name> and logging_<name>, otherwise volumes/tmp, tiles, logging. JOBS=n: parallel jrender.
 
@@ -16,6 +16,8 @@ cd "$(dirname "$0")" || exit 1
 IMAGE_NAME="seamark_renderer"
 PLUGINS_REPO="${PLUGINS_REPO:-https://github.com/josail/josm-plugins.git}"
 PLUGINS_BRANCH="${PLUGINS_BRANCH:-jrender-n22}"
+RENDERER_REPO="${RENDERER_REPO:-https://github.com/josail/renderer.git}"
+RENDERER_BRANCH="${RENDERER_BRANCH:-jsearch-large-areas}"
 JOBS="${JOBS:-$(nproc)}"
 
 NAME="$2"
@@ -65,8 +67,15 @@ case "$1" in
       echo "branch $PLUGINS_BRANCH not found in $PLUGINS_REPO" >&2
       exit 1
     fi
+    RCOMMIT=$(git ls-remote "$RENDERER_REPO" "refs/heads/$RENDERER_BRANCH" | cut -f1)
+    if [ -z "$RCOMMIT" ]; then
+      echo "branch $RENDERER_BRANCH not found in $RENDERER_REPO" >&2
+      exit 1
+    fi
     docker build -t "$IMAGE_NAME" --build-arg "PLUGINS_REPO=$PLUGINS_REPO" \
-      --build-arg "PLUGINS_BRANCH=$PLUGINS_BRANCH" --build-arg "PLUGINS_COMMIT=$COMMIT" ./Docker
+      --build-arg "PLUGINS_BRANCH=$PLUGINS_BRANCH" --build-arg "PLUGINS_COMMIT=$COMMIT" \
+      --build-arg "RENDERER_REPO=$RENDERER_REPO" --build-arg "RENDERER_BRANCH=$RENDERER_BRANCH" \
+      --build-arg "RENDERER_COMMIT=$RCOMMIT" ./Docker
   ;;
   connect)
     docker exec -i -t "$CONTAINER_NAME" /bin/bash
