@@ -8,8 +8,9 @@
 # chemical (N23, N24, auch Punkte).
 # Mit --minenfelder nur Objekte mit category=minefield (N34, rotes Band), mit --munition nur Munitions-
 # versenkungsgebiete (N23.1, Minensymbol im Zentrum), mit --namen nur restricted_area, military_area und
-# dumping_ground mit seamark:name (Name ab z15, 24.12.2026); auch zusammen möglich.
-# Aufruf in seamarkrenderer/: ./nachrendern.py [--minenfelder] [--munition] [--namen] ; danach jsearch im
+# dumping_ground mit seamark:name (Name ab z15, 24.12.2026), mit --uebungsgebiete nur firing, small_arms, torpedo und
+# mine_laying (schmales violettes Band, 24.12.2026); auch zusammen möglich.
+# Aufruf in seamarkrenderer/: ./nachrendern.py [--minenfelder] [--munition] [--namen] [--uebungsgebiete] ; danach jsearch im
 # Container (siehe README).
 #
 # Info:EN
@@ -21,8 +22,9 @@
 # chemical (N23, N24, also nodes).
 # With --minenfelder only objects with category=minefield (N34, red band), with --munition only explosives
 # dumping grounds (N23.1, mine symbol in the centre), with --namen only restricted_area, military_area and
-# dumping_ground with seamark:name (name from z15, 2026-12-24); may be combined.
-# Call in seamarkrenderer/: ./nachrendern.py [--minenfelder] [--munition] [--namen] ; then jsearch in the
+# dumping_ground with seamark:name (name from z15, 2026-12-24), with --uebungsgebiete only firing, small_arms, torpedo
+# and mine_laying (thin violet band, 2026-12-24); may be combined.
+# Call in seamarkrenderer/: ./nachrendern.py [--minenfelder] [--munition] [--namen] [--uebungsgebiete] ; then jsearch in the
 # container (see README).
 
 import os
@@ -43,7 +45,9 @@ def betroffen(art, block):
         name = art != "node" and "seamark:name" in t and (
             t.get("seamark:type") in ("restricted_area", "military_area", "dumping_ground")
             or (t.get("seamark:type") == "obstruction" and mine))
-        return (("--minenfelder" in sys.argv and mine) or ("--munition" in sys.argv and munition)
+        uebung = art != "node" and any(re.search(r"(^|;)(firing|mine.laying|small_arms|torpedo)(;|$)",
+                                                 t.get(f"seamark:{a}_area:category", "")) for a in ("military", "restricted"))
+        return (("--uebungsgebiete" in sys.argv and uebung) or ("--minenfelder" in sys.argv and mine) or ("--munition" in sys.argv and munition)
                 or ("--namen" in sys.argv and name))
     typ = t.get("seamark:type")
     if typ == "dumping_ground":
