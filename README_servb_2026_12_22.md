@@ -1,13 +1,13 @@
 # seamarkrenderer auf servb, Stand 22.12.2026
 
 Der Container `seamark_renderer` erzeugt Seezeichen-Kacheln mit unserem jrender (josail/josm-plugins, Branch
-`jrender-n22`). Er schreibt nur in lokale Ordner und lädt nichts hoch.
+`jrender-INT1_J_N`). Er schreibt nur in lokale Ordner und lädt nichts hoch.
 
 ## Befehle (im Ordner `~/projekte/seamarkrenderer`)
 
 ```
 sudo /etc/init.d/docker start                    # Docker-Dienst (startet auch beim Hochfahren)
-sudo ./docker-service.sh build                   # Image mit dem aktuellen Stand von jrender-n22 auf GitHub bauen
+sudo ./docker-service.sh build                   # Image mit dem aktuellen Stand von jrender-INT1_J_N auf GitHub bauen
 ./testgebiet.py                                  # Daten für den ersten Lauf laden (Wattenmeer NL bis Rügen)
 sudo JOBS=3 ./docker-service.sh update testgebiet   # jsearch + jrender -> volumes/tiles_testgebiet
 sudo JOBS=2 ./docker-service.sh render muster    # nur jrender für volumes/tmp_muster/<x>-<y>-<z>.osm
@@ -30,7 +30,7 @@ In `~/projekte/jrender_test`: `python3 -m http.server 8000`, dann
 `http://<servb>:8000/karte.html?saetze=n22v017,docker_testgebiet` (Musterkarte und Ios: Satz `docker_muster`).
 Die Sätze sind Verknüpfungen in `jrender_test/kacheln/` auf `volumes/tiles_testgebiet` und `volumes/tiles_muster`.
 
-## Änderungen gegenüber dem Original (Branch `servb-jrender-n22`)
+## Änderungen gegenüber dem Original (Branch `servb-jrender-INT1_J_N`, bis v034 `servb-jrender-n22`)
 
 - `Docker/dockerfile`: Java 21 (`eclipse-temurin`) statt Java 8 auf Debian stretch (Paketquellen abgeschaltet);
   jrender aus dem Git-Fork statt aus dem SVN (dort falscher Pfad `seachart`); Schrift Noto Sans.

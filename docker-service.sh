@@ -15,7 +15,7 @@ cd "$(dirname "$0")" || exit 1
 
 IMAGE_NAME="seamark_renderer"
 PLUGINS_REPO="${PLUGINS_REPO:-https://github.com/josail/josm-plugins.git}"
-PLUGINS_BRANCH="${PLUGINS_BRANCH:-jrender-n22}"
+PLUGINS_BRANCH="${PLUGINS_BRANCH:-jrender-INT1_J_N}"
 RENDERER_REPO="${RENDERER_REPO:-https://github.com/josail/renderer.git}"
 RENDERER_BRANCH="${RENDERER_BRANCH:-jsearch-large-areas}"
 JOBS="${JOBS:-$(nproc)}"
