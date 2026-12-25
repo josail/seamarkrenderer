@@ -93,6 +93,9 @@ sudo JOBS=3 ./docker-service.sh render testgebiet
   ohne Fehler. Testgebiet mit `nachrendern.py --uebungsgebiete`: 249 z12-Kacheln der vier Übungsgebiete, 16:12 bis 18:07 Uhr,
   keine Fehler, keine Kachel geändert: Alle vier tragen auch `restricted_area:category=military` und hatten damit schon das
   breite violette Band, das Vorrang vor dem schmalen hat.
+- 25.12.2026, Image jrender `97a212856c90d7f90bd6bb67a9e0868848fdbcb2` (v037, Branch `jrender-INT1_J_N`), jsearch unverändert:
+  `render muster` mit vier Musterkarten (2408, 2823, 2336 und 1192 Kacheln) und Ios-Süd (1715) ohne Fehler, alle 10.474 Kacheln
+  gleich mit dem Lauf auf servb. Das Testgebiet ist nicht nachgerendert und zeigt noch v028 mit dem alten Violett.
 
 Behoben am 24.12.2026: jsearch kommt jetzt aus josail/renderer, Branch `jsearch-large-areas` (`RENDERER_BRANCH` in
 `docker-service.sh`, Stand im Image: `/workspace/jsearch.version`), dazu eine Korrektur in jrender (`jrender-n22`).
