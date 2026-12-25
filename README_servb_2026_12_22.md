@@ -47,7 +47,7 @@ Nach einer Änderung an jrender müssen nur die Kacheln der betroffenen Objekte 
 ein laufendes Rendern des Testgebiets vorher abwarten.
 
 ```
-./nachrendern.py [--minenfelder] [--munition] [--namen] [--uebungsgebiete]  # schreibt volumes/osm_nachrendern/{xapi,world}.osm
+./nachrendern.py [--minenfelder] [--munition] [--namen] [--uebungsgebiete] [--verkehrstrennung]  # schreibt volumes/osm_nachrendern/{xapi,world}.osm
 V=$PWD/volumes; mkdir -p $V/tmp_neu $V/logging_neu # leere Ordner verwenden
 sudo docker run --rm --user 1000:1000 --entrypoint bash -v $V/osm_nachrendern:/workspace/osm:ro \
   -v $V/tmp_neu:/workspace/tmp -v $V/logging_neu:/workspace/logging seamark_renderer \
