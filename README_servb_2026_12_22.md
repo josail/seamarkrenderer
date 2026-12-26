@@ -95,7 +95,12 @@ sudo JOBS=3 ./docker-service.sh render testgebiet
   breite violette Band, das Vorrang vor dem schmalen hat.
 - 25.12.2026, Image jrender `97a212856c90d7f90bd6bb67a9e0868848fdbcb2` (v037, Branch `jrender-INT1_J_N`), jsearch unverändert:
   `render muster` mit vier Musterkarten (2408, 2823, 2336 und 1192 Kacheln) und Ios-Süd (1715) ohne Fehler, alle 10.474 Kacheln
-  gleich mit dem Lauf auf servb. Das Testgebiet ist nicht nachgerendert und zeigt noch v028 mit dem alten Violett.
+  gleich mit dem Lauf auf servb.
+- 25./26.12.2026, `update testgebiet` mit v037: am 26.12.2026 nach rund 200 z12-Kacheln angehalten, weil v039 alles neu rendert.
+  Die Kacheln von v028 liegen gesichert in `volumes/tiles_testgebiet_v028`.
+- 26.12.2026, Image jrender `58ffa0e1b` (v039: Grenzen und Richtungspfeile der Verkehrstrennung voll deckend), jsearch unverändert:
+  Ablauf `volumes/logging_v039/ablauf.sh` mit Musterkarten, Ios-Süd, ganzem Testgebiet (OSM-Daten vom 22.12.2026) und Vergleich mit v028.
+  Stand: `volumes/logging_v039/ablauf.log`.
 
 Behoben am 24.12.2026: jsearch kommt jetzt aus josail/renderer, Branch `jsearch-large-areas` (`RENDERER_BRANCH` in
 `docker-service.sh`, Stand im Image: `/workspace/jsearch.version`), dazu eine Korrektur in jrender (`jrender-n22`).
