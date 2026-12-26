@@ -100,7 +100,8 @@ sudo JOBS=3 ./docker-service.sh render testgebiet
   Die Kacheln von v028 liegen gesichert in `volumes/tiles_testgebiet_v028`.
 - 26.12.2026, Image jrender `58ffa0e1b` (v039: Grenzen und Richtungspfeile der Verkehrstrennung voll deckend), jsearch unverändert:
   Ablauf `volumes/logging_v039/ablauf.sh` mit Musterkarten, Ios-Süd, ganzem Testgebiet (OSM-Daten vom 22.12.2026) und Vergleich mit v028.
-  Stand: `volumes/logging_v039/ablauf.log`.
+  Fertig um 18:56 Uhr nach 17,5 Stunden ohne Fehler. Vergleich mit v028: 419.336 gegen 419.389 Kacheln, 71 entfallen, 124 neu (Texte unter
+  den Ankersymbolen, Seegras-Muster), 289.476 geändert (Magenta), kein altes Violett, keine unerwarteten Änderungen in der Stichprobe.
 
 Behoben am 24.12.2026: jsearch kommt jetzt aus josail/renderer, Branch `jsearch-large-areas` (`RENDERER_BRANCH` in
 `docker-service.sh`, Stand im Image: `/workspace/jsearch.version`), dazu eine Korrektur in jrender (`jrender-n22`).
